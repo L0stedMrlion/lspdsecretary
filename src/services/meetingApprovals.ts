@@ -139,7 +139,7 @@ async function deliver(client: Client, store: Store, cycle: Cycle, kind: Kind) {
   m.delivery = 'sending';
   save(store);
   try {
-    const message = await channel.send({ content: announcement(cycle, kind) + '\\n\\n' + CONFIG[kind].banner, allowedMentions: { parse: ['everyone'] }, nonce: cycle.date.replace(/-/g, '') + kind, enforceNonce: true });
+    const message = await channel.send({ content: announcement(cycle, kind), embeds: [new EmbedBuilder().setImage(CONFIG[kind].banner)], allowedMentions: { parse: ['everyone'] }, nonce: cycle.date.replace(/-/g, '') + kind, enforceNonce: true });
     m.delivery = 'sent';
     m.messageId = message.id;
     save(store);
@@ -237,7 +237,7 @@ export async function handleMeetingInteraction(interaction: Interaction) {
     const kinds = target === 'both' ? [...TYPES] : [target];
     if (action === 'preview' && isKind(target) && interaction.isButton()) {
       if (actor === BACKUP && !cycle.escalation?.includes(target)) { await respond(interaction, 'Nemáte oprávnění.'); return; }
-      await respond(interaction, announcement(cycle, target) + '\\n\\n' + CONFIG[target].banner); return;
+      await respond(interaction, announcement(cycle, target), [new EmbedBuilder().setImage(CONFIG[target].banner)]); return;
     }
     if (!kinds.every(k => allowed(cycle, actor, k))) { await respond(interaction, 'Schvalování je uzavřeno nebo nemáte oprávnění.'); return; }
     if (action === 'edit' && isKind(target) && interaction.isButton()) { await interaction.showModal(editModal(cycle, target)); return; }
