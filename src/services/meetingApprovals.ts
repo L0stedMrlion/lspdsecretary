@@ -80,11 +80,12 @@ function allowed(cycle: Cycle, actor: string, kind: Kind) {
 function announcement(cycle: Cycle, kind: Kind) {
   const m = cycle.meetings[kind];
   const header = '# ' + CONFIG[kind].label + ': ' + dateLabel(cycle.date);
-  const ending = kind === 'assembly' ? 'S pozdravem a přáním hezkého pátku,\nLSPD Secretary ' : 'Hezký pátek,\nLSPD Secretary ';
+  const greeting = 'Dobré páteční ráno kolegové,';
+  const ending = 'S pozdravem a přáním hezkého pátku,\nLSPD Secretary ';
   if (m.status === 'cancelled') return header + '\n\n' + (kind === 'assembly' ? 'Dobré páteční ráno kolegové,\n\nrádi bychom vás informovali, že dnešní pravidelná sborová porada je **zrušena**.' : 'Dobré ráno,\n\ndnešní pravidelná supervisor porada je **zrušena**.') + '\n\nDěkujeme za pochopení.\n\n' + ending + LOGO + '\n\n@everyone';
   const extra = m.extra ? '\n- ' + m.extra : '';
   if (kind === 'supervisor') return header + '\n\nDobré ráno,\n\ndnes proběhne další supervisor porada, bude probíhat od **' + m.time + '**.\n\nSraz je standardně v **' + m.place + '**.' + (m.extra ? '\n\n**Mimořádný bod:** ' + m.extra : '') + '\n\n' + ending + LOGO + '\n\n@everyone';
-  return header + '\n\nDobré páteční ráno kolegové,\n\nrádi bychom vás informovali, že **dnes od ' + m.time + '** proběhne __pravidelná sborová porada__. Setkání se uskuteční v **' + m.place + '**.\n\nProsíme všechny přítomné, aby dorazili ve **služebním formálním oděvu**.\n\n## 📜 Program porady\n\n- Rekapitulace událostí a činnosti sboru za uplynulý týden\n- Novinky ohledně divizí, statusy náborů\n- Předání povýšení, pochval a dalších ocenění\n- Informace o aktuálních změnách a plánovaných věcech\n- Diskuze nad problémy a situacemi, které se během týdne objevily' + extra + '\n\nV případě, že se porady **nemůžete zúčastnit**, omluvte se prosím předem v kanálu <#1350545128732758068>\n\n' + ending + LOGO + '\n\n@everyone';
+  return header + '\n\n' + greeting + '\n\nrádi bychom vás informovali, že **dnes od ' + m.time + '** proběhne __pravidelná sborová porada__. Setkání se uskuteční v **' + m.place + '**.\n\nProsíme všechny přítomné, aby dorazili ve **služebním formálním oděvu**.\n\n## 📜 Program porady\n\n- Rekapitulace událostí a činnosti sboru za uplynulý týden\n- Novinky ohledně divizí, statusy náborů\n- Předání povýšení, pochval a dalších ocenění\n- Informace o aktuálních změnách a plánovaných věcech\n- Diskuze nad problémy a situacemi, které se během týdne objevily' + extra + '\n\nV případě, že se porady **nemůžete zúčastnit**, omluvte se prosím předem v kanálu <#1350545128732758068>\n\n' + ending + LOGO + '\n\n@everyone';
 }
 function panel(cycle: Cycle, kinds: Kind[], actor: string) {
   const box = new ContainerBuilder().setAccentColor(0x224477);
