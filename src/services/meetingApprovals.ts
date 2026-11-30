@@ -21,8 +21,8 @@ type Panel = { channelId: string; messageId: string; kinds: Kind[] };
 type Cycle = { date: string; meetings: Record<Kind, Meeting>; primary?: Panel; backup?: Panel; escalation?: Kind[]; closed?: boolean; notified?: boolean };
 type Store = Record<string, Cycle>;
 const CONFIG = {
-  supervisor: { label: '👮 Supervisor porada', channel: '1355872036974497975', time: '18:15', place: 'Meetingovce v 5. patře hned vedle Chief Office', banner: 'https://cdn.discordapp.com/attachments/1350406951967785014/1577057734765846618/Banner71.png' },
-  assembly: { label: LOGO + ' Sborová porada', channel: '1350429892482830346', time: '19:00', place: 'Meeting Room ve 2. patře stanice VSPD', banner: 'https://cdn.discordapp.com/attachments/1350406951967785014/1555707310200856586/Banner55.png' },
+  supervisor: { label: '👮 Supervisor porada', channel: '1355872036974497975', time: '18:15', place: 'Meetingovce v 5. patře hned vedle Chief Office', banner: 'https://cdn.discordapp.com/attachments/1350406951967785014/1577057734765846618/Banner71.png?ex=6b0f2cf8&is=6b0ddb78&hm=6a2be3744d751dd415a85b0a5f4f05ae226be60b30771dfd8206141d965ddc69' },
+  assembly: { label: LOGO + ' Sborová porada', channel: '1350429892482830346', time: '19:00', place: 'Meeting Room ve 2. patře stanice VSPD', banner: 'https://cdn.discordapp.com/attachments/1350406951967785014/1555707310200856586/Banner55.png?backend=b2&ex=6b0ea096&is=6b0d4f16&hm=0c159407e48620dbe7e803ebc9bad8450eb433599e88f3c1869517aa412ccf2a' },
 };
 const formatter = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
@@ -219,8 +219,8 @@ function editModal(cycle: Cycle, kind: Kind) {
   );
 }
 function isKind(value: string): value is Kind { return TYPES.includes(value as Kind); }
-async function respond(interaction: ButtonInteraction | ModalSubmitInteraction, content: string) {
-  const options = { content, allowedMentions: { parse: [] as never[] }, ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral as const } : {}) };
+async function respond(interaction: ButtonInteraction | ModalSubmitInteraction, content: string, embeds: EmbedBuilder[] = []) {
+  const options = { content, ...(embeds.length ? { embeds } : {}), allowedMentions: { parse: [] as never[] }, ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral as const } : {}) };
   if (interaction.deferred || interaction.replied) await interaction.followUp(options);
   else await interaction.reply(options);
 }
@@ -237,7 +237,7 @@ export async function handleMeetingInteraction(interaction: Interaction) {
     const kinds = target === 'both' ? [...TYPES] : [target];
     if (action === 'preview' && isKind(target) && interaction.isButton()) {
       if (actor === BACKUP && !cycle.escalation?.includes(target)) { await respond(interaction, 'Nemáte oprávnění.'); return; }
-      await respond(interaction, announcement(cycle, target)); return;
+      await respond(interaction, announcement(cycle, target), [new EmbedBuilder().setImage(CONFIG[target].banner)]); return;
     }
     if (!kinds.every(k => allowed(cycle, actor, k))) { await respond(interaction, 'Schvalování je uzavřeno nebo nemáte oprávnění.'); return; }
     if (action === 'edit' && isKind(target) && interaction.isButton()) { await interaction.showModal(editModal(cycle, target)); return; }
