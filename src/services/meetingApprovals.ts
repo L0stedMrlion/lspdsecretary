@@ -80,7 +80,7 @@ function allowed(cycle: Cycle, actor: string, kind: Kind) {
 function announcement(cycle: Cycle, kind: Kind) {
   const m = cycle.meetings[kind];
   const header = '# ' + CONFIG[kind].label + ': ' + dateLabel(cycle.date);
-  const ending = kind === 'assembly' ? 'S pozdravem a přáním hezkého pátku,\nReynolds ' : 'Hezký pátek,\nReynolds ';
+  const ending = kind === 'assembly' ? 'S pozdravem a přáním hezkého pátku,\nLSPD Secretary ' : 'Hezký pátek,\nLSPD Secretary ';
   if (m.status === 'cancelled') return header + '\n\n' + (kind === 'assembly' ? 'Dobré páteční ráno kolegové,\n\nrádi bychom vás informovali, že dnešní pravidelná sborová porada je **zrušena**.' : 'Dobré ráno,\n\ndnešní pravidelná supervisor porada je **zrušena**.') + '\n\nDěkujeme za pochopení.\n\n' + ending + LOGO + '\n\n@everyone';
   const extra = m.extra ? '\n- ' + m.extra : '';
   if (kind === 'supervisor') return header + '\n\nDobré ráno,\n\ndnes proběhne další supervisor porada, bude probíhat od **' + m.time + '**.\n\nSraz je standardně v **' + m.place + '**.' + (m.extra ? '\n\n**Mimořádný bod:** ' + m.extra : '') + '\n\n' + ending + LOGO + '\n\n@everyone';
