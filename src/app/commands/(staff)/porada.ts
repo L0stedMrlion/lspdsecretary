@@ -3,7 +3,7 @@ import { showMeetingCommand } from '../../../services/meetingApprovals';
 
 export const command: CommandData = {
   name: 'porada',
-  description: 'Ovládací panel pravidelných porad LSPD',
+  description: 'Control panel of all LSPD meetings',
 };
 
 export async function chatInput({ interaction }: ChatInputCommandContext): Promise<void> {
