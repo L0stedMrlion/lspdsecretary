@@ -154,6 +154,16 @@ export async function getOwnActivePredvolani(id: number, issuerId: string): Prom
   return rows[0] ?? null;
 }
 
+export async function updateOwnPredvolaniTime(id: number, issuerId: string, eventDate: string, eventTime: string): Promise<boolean> {
+  await ensurePredvolaniTable();
+  const [result] = await pool.execute<ResultSetHeader>(
+    `UPDATE lion_predvolani SET event_date = ?, event_time = ?
+      WHERE id = ? AND created_by = ? AND status = 'active' AND ${upcomingPredvolaniSql}`,
+    [eventDate, eventTime, id, issuerId, ...upcomingPredvolaniParams()],
+  );
+  return result.affectedRows === 1;
+}
+
 export async function savePredvolaniMessageIds(
   id: number,
   messageType: 'channel_message_id' | 'dm_message_id',
