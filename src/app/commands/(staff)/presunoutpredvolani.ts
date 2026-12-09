@@ -5,7 +5,6 @@ import {
   type AutocompleteInteraction,
   type ChatInputCommandInteraction,
   type Client,
-  type User,
 } from 'discord.js';
 import {
   cleanLspdNickname,
@@ -88,6 +87,10 @@ export const chatInput = async ({ interaction, client }: {
     }
 
     const { eventDate, eventTime } = pragueSqlDateTime(newDate);
+    if (entry.event_date === eventDate && entry.event_time.slice(0, 5) === eventTime) {
+      await interaction.editReply({ content: 'ℹ️ Předvolání již má tento termín.' });
+      return;
+    }
     const newTimeLabel = `${czechDate(eventDate)} ${eventTime}`;
     const updated = await updateOwnPredvolaniTime(id, interaction.user.id, eventDate, eventTime);
     if (!updated) {
@@ -165,11 +168,7 @@ async function editSummonsMessage(channel: any, messageId: string, newTimeLabel:
           /(dostavil\/a v )\*\*[^*]+\*\*/,
           `$1**${newTimeLabel}**`,
         );
-        if (content === item.content && !content.includes(`**${newTimeLabel}**`)) {
-          content = content.replace(/(## 👮 LSPD Předvolání)/, `$1\\n\\n# 📅 TERMÍN PŘESUNUT: **${newTimeLabel}**`);
-        } else {
-          content = content.replace(/(## 👮 LSPD Předvolání)/, `$1\\n\\n# 📅 TERMÍN PŘESUNUT: **${newTimeLabel}**`);
-        }
+        content = content.replace(/(## 👮 LSPD Předvolání)/, `$1\\n\\n# 📅 TERMÍN PŘESUNUT: **${newTimeLabel}**`);
         item.content = content;
         changed = true;
       }
