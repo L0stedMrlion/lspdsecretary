@@ -140,16 +140,16 @@ export const chatInput = async ({ interaction, client }: {
     }
 
     await targetUser.send({
-      content: \`# 👮 LSPD Předvolání
+      content: `# 👮 LSPD Předvolání
 
 ## 📅 TERMÍN PŘEDVOLÁNÍ BYL ZMĚNĚN
 
 > ### 🗓️ NOVÝ TERMÍN
-> **\${newTimeLabel}**
+> **${newTimeLabel}**
 
 Původní termín již neplatí. Dostavte se prosím v novém uvedeném termínu.
 
-👮 **Los Santos Police Department**\`
+👮 **Los Santos Police Department**`
     }).catch((error) => console.error(`[presunoutpredvolani] Reschedule notice DM failed for ${entry.discord_id}:`, error));
 
     const guild = client.guilds.cache.get('1348336228411375729');
