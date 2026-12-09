@@ -174,15 +174,15 @@ async function editSummonsMessage(channel: any, messageId: string, newTimeLabel:
       if (item.type === 10 && typeof item.content === 'string') {
         if (item.content.includes('PŘEDVOLÁNÍ ZRUŠENO')) return;
         let content = item.content.replace(
-          /(dostavil\/a v )\*\*[^*]+\*\*/,
-          \`$1**\${newTimeLabel}**\`,
+          /(dostavil\\/a v )\\*\\*[^*]+\\*\\*/,
+          '$1**' + newTimeLabel + '**',
         );
-        const notice = \`\n\n---\n## 📅 ZMĚNA TERMÍNU PŘEDVOLÁNÍ\n> ### 🗓️ NOVÝ TERMÍN\n> **\${newTimeLabel}**\n>\n> Původní termín již neplatí. Řiďte se výhradně novým termínem.\`;
-        const noticePattern = /\n\n---\n## 📅 ZMĚNA TERMÍNU PŘEDVOLÁNÍ[\s\S]*?(?=\n\n(?:\*\*Fr\.?:|$))/;
+        const notice = '\\n\\n---\\n## 📅 ZMĚNA TERMÍNU PŘEDVOLÁNÍ\\n> ### 🗓️ NOVÝ TERMÍN\\n> **' + newTimeLabel + '**\\n>\\n> Původní termín již neplatí. Řiďte se výhradně novým termínem.';
+        const noticePattern = /\\n\\n---\\n## 📅 ZMĚNA TERMÍNU PŘEDVOLÁNÍ[\\s\\S]*?(?=\\n\\n(?:\\*\\*Fr\\.?:|$))/;
         if (noticePattern.test(content)) {
           content = content.replace(noticePattern, notice);
         } else {
-          content = content.replace(/(## 👮 LSPD Předvolání)/, \`$1\${notice}\`);
+          content = content.replace(/(## 👮 LSPD Předvolání)/, '$1' + notice);
         }
         item.content = content;
         changed = true;
