@@ -122,13 +122,10 @@ export const chatInput = async ({ interaction, client }: {
     }
     try {
       const user = await client.users.fetch(entry.discord_id);
-      await user.send({ content:
-        `# ❌ Zrušení předvolání\n\nDobrý den, <@${entry.discord_id}>,\n\n` +
-        `Vaše předvolání na **${czechDate(entry.event_date)} v ${entry.event_time.slice(0, 5)}** ` +
-        `bylo zrušeno. Na původní termín se již nemusíte dostavit.\n\n` +
-        `👮 **Los Santos Police Department**`,
-      });
-      sent = true;
+      const dmChannel = await user.createDM();
+      if (entry.dm_message_id) {
+        dmEdited = await editSummonsMessage(dmChannel, entry.dm_message_id);
+      }
     } catch (error) {
       console.warn(`[zrusitpredvolani] DM message edit failed for ${entry.discord_id}:`, error);
     }
@@ -155,8 +152,8 @@ async function editSummonsMessage(channel: any, messageId: string): Promise<bool
     for (const item of items) {
       if (item.type === 10 && typeof item.content === 'string') {
         if (item.content.includes('PŘEDVOLÁNÍ ZRUŠENO')) return;
-        item.content = `# ❌ PŘEDVOLÁNÍ ZRUŠENO\\n\\n` +
-          item.content.split('\\n').map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line).join('\\n');
+        item.content = `# ❌ PŘEDVOLÁNÍ ZRUŠENO\n\n` +
+          item.content.split('\n').map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line).join('\n');
         changed = true;
       }
       if (Array.isArray(item.components)) updateTextDisplays(item.components);
