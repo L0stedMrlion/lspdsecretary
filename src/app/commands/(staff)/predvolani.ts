@@ -21,7 +21,7 @@ import {
 
 import {
   cleanLspdNickname, getLspdMember, pragueSqlDateTime,
-  recordPredvolani, cancelOwnPredvolani, isPredvolaniActive,
+  recordPredvolani, cancelOwnPredvolani, isPredvolaniActive, savePredvolaniMessageIds,
 } from '../../../services/predvolaniDb';
 
 const PREDVOLANI_CHANNEL_ID: string = "1350544990576574654";
@@ -187,11 +187,16 @@ ${signiture}
     try {
       const channel = await client.channels.fetch(PREDVOLANI_CHANNEL_ID);
       if (channel && channel.isTextBased() && 'send' in channel) {
-        await channel.send({
+        const channelMessage = await channel.send({
           flags: MessageFlags.IsComponentsV2,
           components: [sectionComponent],
         });
         delivered = true;
+        try {
+          await savePredvolaniMessageIds(createdPredvolaniId!, 'channel_message_id', channelMessage.id);
+        } catch (saveError) {
+          console.error(`[predvolani] Unable to save channel message ID for ${createdPredvolaniId}:`, saveError);
+        }
       } else {
         console.error('[predvolani] Destination channel does not support sending messages:', PREDVOLANI_CHANNEL_ID);
       }
@@ -200,11 +205,16 @@ ${signiture}
     }
 
     try {
-      await targetUser.send({
+      const dmMessage = await targetUser.send({
         flags: MessageFlags.IsComponentsV2,
         components: [sectionComponent],
       });
       delivered = true;
+      try {
+        await savePredvolaniMessageIds(createdPredvolaniId!, 'dm_message_id', dmMessage.id);
+      } catch (saveError) {
+        console.error(`[predvolani] Unable to save DM message ID for ${createdPredvolaniId}:`, saveError);
+      }
     } catch (dmError) {
       console.error(`[predvolani] DM failed for user ${targetUser.id}:`, dmError);
     }
