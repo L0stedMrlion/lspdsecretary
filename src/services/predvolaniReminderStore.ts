@@ -64,7 +64,25 @@ export function registerPredvolaniTimer(id: string, timer: NodeJS.Timeout): void
 }
 
 export function unregisterPredvolaniTimer(id: string): void {
+  const timer = runningReminders.get(id);
+  if (timer) clearTimeout(timer);
   runningReminders.delete(id);
+}
+
+export function moveRemindersForPredvolani(
+  predvolaniId: number,
+  targetTimeMs: number,
+  time: string,
+): PersistedPredvolaniReminder[] {
+  const all = load();
+  const moved = all.filter((reminder) => reminder.predvolaniId === predvolaniId);
+  for (const reminder of moved) {
+    unregisterPredvolaniTimer(reminder.id);
+    reminder.targetTimeMs = targetTimeMs;
+    reminder.time = time;
+  }
+  if (moved.length > 0) save(all);
+  return moved;
 }
 
 export function cancelRemindersForPredvolani(predvolaniId: number): void {
