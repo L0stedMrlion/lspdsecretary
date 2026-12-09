@@ -4,6 +4,7 @@ import {
   type ChatInputCommandInteraction, type Client,
 } from 'discord.js';
 import { LSPD_GUILD_ID } from '../../../config/constants';
+const PREDVOLANI_CHANNEL_ID = '1350544990576574654';
 import {
   cancelOwnUpcomingPredvolani, cleanLspdNickname, czechDate,
   getOwnActivePredvolani, listOwnActivePredvolani,
@@ -109,7 +110,16 @@ export const chatInput = async ({ interaction, client }: {
     const guild = client.guilds.cache.get(LSPD_GUILD_ID);
     const member = await guild?.members.fetch(entry.discord_id).catch(() => null);
     const name = cleanLspdNickname(member?.nickname ?? member?.displayName ?? entry.guild_nickname);
-    let sent = false;
+    let channelEdited = false;
+    let dmEdited = false;
+    try {
+      const channel = await client.channels.fetch(PREDVOLANI_CHANNEL_ID);
+      if (channel && 'messages' in channel && entry.channel_message_id) {
+        channelEdited = await editSummonsMessage(channel, entry.channel_message_id);
+      }
+    } catch (error) {
+      console.error(`[zrusitpredvolani] Channel message edit failed for ${id}:`, error);
+    }
     try {
       const user = await client.users.fetch(entry.discord_id);
       await user.send({ content:
@@ -120,12 +130,13 @@ export const chatInput = async ({ interaction, client }: {
       });
       sent = true;
     } catch (error) {
-      console.warn(`[zrusitpredvolani] DM failed for ${entry.discord_id}:`, error);
+      console.warn(`[zrusitpredvolani] DM message edit failed for ${entry.discord_id}:`, error);
     }
 
     await interaction.editReply({
       content: `✅ Předvolání **${name} - ${czechDate(entry.event_date)} ${entry.event_time.slice(0, 5)}** bylo zrušeno. ` +
-        (sent ? 'Hráči bylo odesláno oznámení do DM.' : '⚠️ Hráči se nepodařilo doručit DM.'),
+        `Původní zprávy: kanál ${channelEdited ? 'upraven' : 'nenalezen/nepodařilo se upravit'}, ` +
+        `DM ${dmEdited ? 'upraveno' : 'nenalezeno/nepodařilo se upravit'}.`,
     });
   } catch (error) {
     console.error('[zrusitpredvolani] cancellation failed:', error);
@@ -134,5 +145,27 @@ export const chatInput = async ({ interaction, client }: {
     });
   }
 };
+
+async function editSummonsMessage(channel: any, messageId: string): Promise<boolean> {
+  const message = await channel.messages.fetch(messageId).catch(() => null);
+  if (!message) return false;
+  const components = message.components.map((component: any) => component.toJSON());
+  let changed = false;
+  const updateTextDisplays = (items: any[]): void => {
+    for (const item of items) {
+      if (item.type === 10 && typeof item.content === 'string') {
+        if (item.content.includes('PŘEDVOLÁNÍ ZRUŠENO')) return;
+        item.content = `# ❌ PŘEDVOLÁNÍ ZRUŠENO\\n\\n` +
+          item.content.split('\\n').map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line).join('\\n');
+        changed = true;
+      }
+      if (Array.isArray(item.components)) updateTextDisplays(item.components);
+    }
+  };
+  updateTextDisplays(components);
+  if (!changed) return false;
+  await message.edit({ components });
+  return true;
+}
 
 export const metadata: CommandMetadata = {};
