@@ -21,6 +21,8 @@ export interface PredvolaniRecord extends RowDataPacket {
   event_date: string;
   event_time: string;
   reason: string | null;
+  channel_message_id: string | null;
+  dm_message_id: string | null;
 }
 
 export function cleanLspdNickname(nickname: string): string {
@@ -63,7 +65,6 @@ export function ensurePredvolaniTable(): Promise<void> {
     initialization = (async () => {
       try {
         await pool.query('SELECT 1 FROM lion_predvolani LIMIT 0');
-        return;
       } catch (error) {
         if ((error as { code?: string }).code !== 'ER_NO_SUCH_TABLE') throw error;
       }
@@ -80,9 +81,19 @@ export function ensurePredvolaniTable(): Promise<void> {
           created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
           cancelled_by VARCHAR(20) NULL,
           cancelled_at TIMESTAMP NULL,
+          channel_message_id VARCHAR(20) NULL,
+          dm_message_id VARCHAR(20) NULL,
           INDEX idx_predvolani_active (status, event_date, event_time)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
       `);
+      const [columns] = await pool.query<RowDataPacket[]>('SHOW COLUMNS FROM lion_predvolani');
+      const existing = new Set(columns.map((column) => String(column.Field)));
+      if (!existing.has('channel_message_id')) {
+        await pool.query('ALTER TABLE lion_predvolani ADD COLUMN channel_message_id VARCHAR(20) NULL');
+      }
+      if (!existing.has('dm_message_id')) {
+        await pool.query('ALTER TABLE lion_predvolani ADD COLUMN dm_message_id VARCHAR(20) NULL');
+      }
     })().catch((error) => {
       initialization = undefined;
       throw error;
@@ -140,6 +151,16 @@ export async function getOwnActivePredvolani(id: number, issuerId: string): Prom
     [id, issuerId, ...upcomingPredvolaniParams()],
   );
   return rows[0] ?? null;
+}
+
+export async function savePredvolaniMessageIds(
+  id: number,
+  messageType: 'channel_message_id' | 'dm_message_id',
+  messageId: string,
+): Promise<void> {
+  await ensurePredvolaniTable();
+  const column = messageType === 'channel_message_id' ? 'channel_message_id' : 'dm_message_id';
+  await pool.execute(`UPDATE lion_predvolani SET ${column} = ? WHERE id = ?`, [messageId, id]);
 }
 
 export async function cancelOwnPredvolani(id: number, issuerId: string): Promise<boolean> {
