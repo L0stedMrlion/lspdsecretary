@@ -161,12 +161,14 @@ async function editSummonsMessage(channel: any, messageId: string): Promise<bool
     for (const item of items) {
       if (item.type === 10 && typeof item.content === 'string') {
         if (item.content.includes('Předvolání bylo zrušeno.')) return;
+        const originalLines = item.content.split('\n')
+          .filter((line: string) => !/^#\s*👮?\s*LSPD Předvolání\s*$/i.test(line.trim()));
+        const originalBody = originalLines
+          .map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line)
+          .join('\n');
         item.content = `# 👮 LSPD Předvolání
 
-## ❌ Předvolání bylo zrušeno.
-
-` +
-          item.content.split('\\n').map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line).join('\\n');
+## ❌ Předvolání bylo zrušeno.` + (originalBody ? `\n\n${originalBody}` : '');
         changed = true;
       }
       if (Array.isArray(item.components)) updateTextDisplays(item.components);
