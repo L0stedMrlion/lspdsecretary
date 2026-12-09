@@ -168,7 +168,7 @@ async function editSummonsMessage(channel: any, messageId: string, newTimeLabel:
           /(dostavil\/a v )\*\*[^*]+\*\*/,
           `$1**${newTimeLabel}**`,
         );
-        content = content.replace(/(## 👮 LSPD Předvolání)/, `$1\\n\\n# 📅 TERMÍN PŘESUNUT: **${newTimeLabel}**`);
+        content = content.replace(/(## 👮 LSPD Předvolání)/, `$1\n\n# 📅 TERMÍN PŘESUNUT: **${newTimeLabel}**`);
         item.content = content;
         changed = true;
       }
