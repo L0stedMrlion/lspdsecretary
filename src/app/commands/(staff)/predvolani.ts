@@ -347,7 +347,7 @@ function buildPragueDate(
   return new Date(utcMs);
 }
 
-export function parseTimeToDate(timeStr: string): Date | null {
+export export function parseTimeToDate(timeStr: string): Date | null {
   const now = new Date();
   const p = getPragueNowParts(now);
   const normalized = timeStr.trim().toLowerCase();
