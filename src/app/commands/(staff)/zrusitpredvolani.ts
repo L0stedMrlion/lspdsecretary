@@ -81,7 +81,7 @@ export const chatInput = async ({ interaction, client }: {
 
   const raw = interaction.options.getString('predvolani') ?? interaction.options.getString('user');
   const id = Number(raw);
-  if (!raw || !/^\\d{1,15}$/.test(raw) || !Number.isSafeInteger(id) || id <= 0) {
+  if (!raw || !/^\d{1,15}$/.test(raw) || !Number.isSafeInteger(id) || id <= 0) {
     await interaction.editReply({ content: '❌ Vyberte předvolání z nabídky.' });
     return;
   }
