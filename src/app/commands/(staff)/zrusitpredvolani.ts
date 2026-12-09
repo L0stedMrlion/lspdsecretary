@@ -126,8 +126,17 @@ export const chatInput = async ({ interaction, client }: {
       if (entry.dm_message_id) {
         dmEdited = await editSummonsMessage(dmChannel, entry.dm_message_id);
       }
+      await user.send({
+        content: `# 👮 LSPD Předvolání
+
+## ❌ Předvolání bylo zrušeno.
+
+Vaše předvolání na **${czechDate(entry.event_date)} v ${entry.event_time.slice(0, 5)}** bylo zrušeno. K uvedenému termínu se již nemusíte dostavit.
+
+👮 **Los Santos Police Department**`,
+      });
     } catch (error) {
-      console.warn(`[zrusitpredvolani] DM message edit failed for ${entry.discord_id}:`, error);
+      console.warn(`[zrusitpredvolani] DM cancellation notice failed for ${entry.discord_id}:`, error);
     }
 
     await interaction.editReply({
