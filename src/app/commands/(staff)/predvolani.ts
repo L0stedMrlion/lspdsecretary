@@ -38,7 +38,7 @@ const AUTHORIZED_ROLES: string[] = [
 ];
 
 function cleanTimeString(input: string): string {
-  const match = input.match(/(\d{1,2}:\d{2})/);
+  const match = input.match(/(\\d{1,2}:\\d{2})/);
   return match ? match[1] : input.trim();
 }
 
@@ -173,7 +173,6 @@ ${signiture}
   let phase: 'database' | 'discord' = 'database';
 
   try {
-    // Create the entry first: no untracked summon may be published.
     createdPredvolaniId = await recordPredvolani({
       discordId: targetUser.id,
       guildNickname: nickname,
@@ -347,13 +346,13 @@ function buildPragueDate(
   return new Date(utcMs);
 }
 
-export export function parseTimeToDate(timeStr: string): Date | null {
+export function parseTimeToDate(timeStr: string): Date | null {
   const now = new Date();
   const p = getPragueNowParts(now);
   const normalized = timeStr.trim().toLowerCase();
 
   const relativeMatch = normalized.match(
-    /^za\s+(\d+)\s*(hodin[au]?|hodiny|minut[au]?|minuty|h|m)$/,
+    /^za\\s+(\\d+)\\s*(hodin[au]?|hodiny|minut[au]?|minuty|h|m)$/,
   );
   if (relativeMatch) {
     const amount = parseInt(relativeMatch[1], 10);
@@ -362,14 +361,14 @@ export export function parseTimeToDate(timeStr: string): Date | null {
     return new Date(now.getTime() + amount * (isHours ? 3600000 : 60000));
   }
 
-  const timePartMatch = normalized.match(/(\d{1,2}):(\d{2})/);
+  const timePartMatch = normalized.match(/(\\d{1,2}):(\\d{2})/);
   const hours = timePartMatch ? parseInt(timePartMatch[1], 10) : null;
   const minutes = timePartMatch ? parseInt(timePartMatch[2], 10) : null;
 
   if (hours === null || minutes === null) return null;
 
   const fullDateMatch = normalized.match(
-    /^(\d{1,2})[.\s]\s*(\d{1,2})[.\s]\s*(\d{4})/,
+    /^(\\d{1,2})[.\\s]\\s*(\\d{1,2})[.\\s]\\s*(\\d{4})/,
   );
   if (fullDateMatch) {
     const day = parseInt(fullDateMatch[1], 10);
@@ -378,7 +377,7 @@ export export function parseTimeToDate(timeStr: string): Date | null {
     return buildPragueDate(year, month, day, hours, minutes, p.offsetMs);
   }
 
-  const dayMonthMatch = normalized.match(/^(\d{1,2})[.\s]\s*(\d{1,2})\.?/);
+  const dayMonthMatch = normalized.match(/^(\\d{1,2})[.\\s]\\s*(\\d{1,2})\\.?/);
   if (dayMonthMatch) {
     const day = parseInt(dayMonthMatch[1], 10);
     const month = parseInt(dayMonthMatch[2], 10) - 1;
@@ -465,8 +464,8 @@ export function scheduleReminderForPredvolani(
   const cleanTime = cleanTimeString(time);
 
   const body = isIssuer
-    ? `# 🔔 Předvolání Reminder\n\nDobrý den <@${reminderUserId}>, za **15 minut** začíná předvolání, které jste vystavil/a pro **${kancelar}** v **${cleanTime}**.\n\n> Tyto remindery lze vypnout pomoci /predvolanireminder <Výběr - Disable/Enable Notifications>\n\n👮 **Los Santos Police Department**`
-    : `# 🔔 Předvolání Reminder\n\nDobrý den <@${reminderUserId}>, za **15 minut** jste předvolán/a do **${kancelar}** na čas **${cleanTime}**.\n\n> Tyto remindery lze vypnout pomoci /predvolanireminder <Výběr - Disable/Enable Notifications>\n\n👮 **Los Santos Police Department**`;
+    ? `# 🔔 Předvolání Reminder\\n\\nDobrý den <@${reminderUserId}>, za **15 minut** začíná předvolání, které jste vystavil/a pro **${kancelar}** v **${cleanTime}**.\\n\\n> Tyto remindery lze vypnout pomoci /predvolanireminder <Výběr - Disable/Enable Notifications>\\n\\n👮 **Los Santos Police Department**`
+    : `# 🔔 Předvolání Reminder\\n\\nDobrý den <@${reminderUserId}>, za **15 minut** jste předvolán/a do **${kancelar}** na čas **${cleanTime}**.\\n\\n> Tyto remindery lze vypnout pomoci /predvolanireminder <Výběr - Disable/Enable Notifications>\\n\\n👮 **Los Santos Police Department**`;
 
   if (!persistedId) {
     persistReminder({
@@ -489,7 +488,7 @@ export function scheduleReminderForPredvolani(
         if (!(await isPredvolaniActive(predvolaniId))) return;
       } catch (error) {
         console.error(`Unable to check status for summon ${predvolaniId}:`, error);
-        return; // fail closed; never send a possibly cancelled reminder
+        return;
       }
     }
 
