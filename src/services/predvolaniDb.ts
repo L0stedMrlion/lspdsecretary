@@ -122,7 +122,8 @@ export async function recordPredvolani(input: {
 }
 
 const fields = `id, discord_id, guild_nickname,
-  DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date, event_time, reason`;
+  DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date, event_time, reason,
+  channel_message_id, dm_message_id`;
 
 const upcomingPredvolaniSql = '(event_date > ? OR (event_date = ? AND event_time > ?))';
 
