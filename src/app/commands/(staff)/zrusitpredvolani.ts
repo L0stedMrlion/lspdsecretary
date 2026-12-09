@@ -81,7 +81,7 @@ export const chatInput = async ({ interaction, client }: {
 
   const raw = interaction.options.getString('predvolani') ?? interaction.options.getString('user');
   const id = Number(raw);
-  if (!raw || !/^\d{1,15}$/.test(raw) || !Number.isSafeInteger(id) || id <= 0) {
+  if (!raw || !/^\\d{1,15}$/.test(raw) || !Number.isSafeInteger(id) || id <= 0) {
     await interaction.editReply({ content: '❌ Vyberte předvolání z nabídky.' });
     return;
   }
@@ -151,9 +151,13 @@ async function editSummonsMessage(channel: any, messageId: string): Promise<bool
   const updateTextDisplays = (items: any[]): void => {
     for (const item of items) {
       if (item.type === 10 && typeof item.content === 'string') {
-        if (item.content.includes('PŘEDVOLÁNÍ ZRUŠENO')) return;
-        item.content = `# ❌ PŘEDVOLÁNÍ ZRUŠENO\n\n` +
-          item.content.split('\n').map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line).join('\n');
+        if (item.content.includes('Předvolání bylo zrušeno.')) return;
+        item.content = `# 👮 LSPD Předvolání
+
+## ❌ Předvolání bylo zrušeno.
+
+` +
+          item.content.split('\\n').map((line: string) => line ? `~~${line.replace(/~~/g, '')}~~` : line).join('\\n');
         changed = true;
       }
       if (Array.isArray(item.components)) updateTextDisplays(item.components);
