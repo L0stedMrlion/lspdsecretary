@@ -140,7 +140,16 @@ export const chatInput = async ({ interaction, client }: {
     }
 
     await targetUser.send({
-      content: `# 📅 Změna termínu předvolání\n\nVaše předvolání bylo přesunuto na **${newTimeLabel}**.\nPůvodní termín již neplatí.\n\n👮 **Los Santos Police Department**`,
+      content: \`# 👮 LSPD Předvolání
+
+## 📅 TERMÍN PŘEDVOLÁNÍ BYL ZMĚNĚN
+
+> ### 🗓️ NOVÝ TERMÍN
+> **\${newTimeLabel}**
+
+Původní termín již neplatí. Dostavte se prosím v novém uvedeném termínu.
+
+👮 **Los Santos Police Department**\`
     }).catch((error) => console.error(`[presunoutpredvolani] Reschedule notice DM failed for ${entry.discord_id}:`, error));
 
     const guild = client.guilds.cache.get('1348336228411375729');
@@ -166,9 +175,15 @@ async function editSummonsMessage(channel: any, messageId: string, newTimeLabel:
         if (item.content.includes('PŘEDVOLÁNÍ ZRUŠENO')) return;
         let content = item.content.replace(
           /(dostavil\/a v )\*\*[^*]+\*\*/,
-          `$1**${newTimeLabel}**`,
+          \`$1**\${newTimeLabel}**\`,
         );
-        content = content.replace(/(## 👮 LSPD Předvolání)/, `$1\n\n# 📅 TERMÍN PŘESUNUT: **${newTimeLabel}**`);
+        const notice = \`\n\n---\n## 📅 ZMĚNA TERMÍNU PŘEDVOLÁNÍ\n> ### 🗓️ NOVÝ TERMÍN\n> **\${newTimeLabel}**\n>\n> Původní termín již neplatí. Řiďte se výhradně novým termínem.\`;
+        const noticePattern = /\n\n---\n## 📅 ZMĚNA TERMÍNU PŘEDVOLÁNÍ[\s\S]*?(?=\n\n(?:\*\*Fr\.?:|$))/;
+        if (noticePattern.test(content)) {
+          content = content.replace(noticePattern, notice);
+        } else {
+          content = content.replace(/(## 👮 LSPD Předvolání)/, \`$1\${notice}\`);
+        }
         item.content = content;
         changed = true;
       }
