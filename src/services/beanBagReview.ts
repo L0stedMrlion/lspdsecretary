@@ -139,16 +139,26 @@ export async function publishBeanBagCase(client: Client, response: BeanBagRespon
 
   const members = await guild.members.fetch();
   const recipients = members.filter(member => member.roles.cache.has(beanBagConfig.officerRoleId));
-  await Promise.allSettled([...recipients.values()].map(member => member.send({
-    flags: MessageFlags.IsComponentsV2,
-    components: [new ContainerBuilder().setAccentColor(0xeab308).addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(
-        '# 🚨 Nové vyhodnocení Bean Bag Shotgun\n' +
-        '**Případ:** BB-' + String(result.id).padStart(6, '0') + '\n' +
-        'Nový případ čeká na převzetí. [Otevřít případ](https://discord.com/channels/' + beanBagConfig.guildId + '/' + channel.id + '/' + message.id + ')',
-      ),
-    )],
-  })));
+  const { addBeanBagDmDelivery } = await import('./beanBagReviewDb');
+  const deliveries = await Promise.allSettled([...recipients.values()].map(async member => {
+    try {
+      const dm = await member.send({
+        flags: MessageFlags.IsComponentsV2,
+        components: [new ContainerBuilder().setAccentColor(0xeab308).addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(
+            '# 🚨 Nové vyhodnocení Bean Bag Shotgun\\n' +
+            '**Případ:** BB-' + String(result.id).padStart(6, '0') + '\\n' +
+            'Nový případ čeká na převzetí. [Otevřít případ](https://discord.com/channels/' + beanBagConfig.guildId + '/' + channel.id + '/' + message.id + ')',
+          ),
+        )],
+      });
+      await addBeanBagDmDelivery(result.id, member.id, dm.channelId, dm.id, null);
+    } catch (error) {
+      await addBeanBagDmDelivery(result.id, member.id, null, null, error instanceof Error ? error.message : 'Unknown DM error');
+    }
+  }));
+  const rejectedTasks = deliveries.filter(delivery => delivery.status === 'rejected').length;
+  if (rejectedTasks) console.error('[BeanBag] Unexpected DM delivery task failures:', rejectedTasks);
   return result.id;
 }
 
