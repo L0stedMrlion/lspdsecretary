@@ -89,6 +89,20 @@ export function ensureBeanBagTables(): Promise<void> {
             REFERENCES lion_bean_bag_cases(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS lion_bean_bag_dm_deliveries (
+          id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+          case_id BIGINT UNSIGNED NOT NULL,
+          user_id VARCHAR(20) NOT NULL,
+          channel_id VARCHAR(20) NULL,
+          message_id VARCHAR(20) NULL,
+          error_text TEXT NULL,
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_bean_bag_dm_case (case_id),
+          CONSTRAINT fk_bean_bag_dm_case FOREIGN KEY (case_id)
+            REFERENCES lion_bean_bag_cases(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
     })().catch((error) => {
       initialization = undefined;
       throw error;
@@ -159,6 +173,14 @@ export async function saveBeanBagLogMessage(id: number, channelId: string, messa
   await pool.execute(
     'UPDATE lion_bean_bag_cases SET log_channel_id = ?, log_message_id = ? WHERE id = ?',
     [channelId, messageId, id],
+  );
+}
+
+export async function addBeanBagDmDelivery(id: number, userId: string, channelId: string, messageId: string | null, error: string | null): Promise<void> {
+  await ensureBeanBagTables();
+  await pool.execute(
+    'INSERT INTO lion_bean_bag_dm_deliveries (case_id, user_id, channel_id, message_id, error_text) VALUES (?, ?, ?, ?, ?)',
+    [id, userId, channelId, messageId, error?.slice(0, 1000) ?? null],
   );
 }
 
