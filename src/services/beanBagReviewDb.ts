@@ -189,6 +189,15 @@ export async function markBeanBagCaseNotificationComplete(id: number): Promise<v
   );
 }
 
+export async function isBeanBagCaseNotificationComplete(id: number): Promise<boolean> {
+  await ensureBeanBagTables();
+  const [rows] = await pool.execute<BeanBagCase[]>(
+    'SELECT notification_sent_at FROM lion_bean_bag_cases WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return !!rows[0]?.notification_sent_at;
+}
+
 export async function getBeanBagCaseByResponseId(responseId: string): Promise<BeanBagCase | null> {
   await ensureBeanBagTables();
   const [rows] = await pool.execute<BeanBagCase[]>(
