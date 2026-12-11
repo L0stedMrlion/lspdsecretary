@@ -77,6 +77,10 @@ export function ensureBeanBagTables(): Promise<void> {
           INDEX idx_bean_bag_status (status, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
       `);
+      const [caseColumns] = await pool.query<RowDataPacket[]>('SHOW COLUMNS FROM lion_bean_bag_cases');
+      if (!caseColumns.some((column) => String(column.Field) === 'notification_sent_at')) {
+        await pool.query('ALTER TABLE lion_bean_bag_cases ADD COLUMN notification_sent_at TIMESTAMP NULL');
+      }
       await pool.query(`
         CREATE TABLE IF NOT EXISTS lion_bean_bag_events (
           id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
