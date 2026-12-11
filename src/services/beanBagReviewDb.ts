@@ -173,6 +173,15 @@ export async function getBeanBagCase(id: number): Promise<BeanBagCase | null> {
   return rows[0] ?? null;
 }
 
+export async function canRetryBeanBagCaseNotification(id: number): Promise<boolean> {
+  await ensureBeanBagTables();
+  const [rows] = await pool.execute<BeanBagCase[]>(
+    'SELECT log_message_id, notification_sent_at FROM lion_bean_bag_cases WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return !!rows[0]?.log_message_id && !rows[0]?.notification_sent_at;
+}
+
 export async function listBeanBagEvents(id: number): Promise<BeanBagEvent[]> {
   await ensureBeanBagTables();
   const [rows] = await pool.execute<BeanBagEvent[]>(
