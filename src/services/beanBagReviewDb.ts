@@ -226,15 +226,6 @@ export async function addBeanBagDmDelivery(id: number, userId: string, channelId
   );
 }
 
-export async function listBeanBagEvents(id: number): Promise<BeanBagEvent[]> {
-  await ensureBeanBagTables();
-  const [rows] = await pool.execute<BeanBagEvent[]>(
-    'SELECT * FROM lion_bean_bag_events WHERE case_id = ? ORDER BY id ASC',
-    [id],
-  );
-  return rows;
-}
-
 export async function claimBeanBagCase(id: number, actorId: string): Promise<boolean> {
   await ensureBeanBagTables();
   const connection = await pool.getConnection();
