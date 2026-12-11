@@ -111,7 +111,7 @@ async function redraw(client: Client, id: number, interaction?: ButtonInteractio
   const response = responseFromJson(record.response_json);
   const channel = await client.channels.fetch(record.log_channel_id || beanBagConfig.logChannelId).catch(() => null);
   if (!channel || !channel.isTextBased() || !('messages' in channel)) return;
-  const messageId = record.log_message_id || (interaction && 'message' in interaction ? interaction.message.id : null);
+  const messageId = record.log_message_id || (interaction && 'message' in interaction ? interaction.message?.id ?? null : null);
   if (!messageId) return;
   const message = await channel.messages.fetch(messageId).catch(() => null);
   if (message) await message.edit(panel(id, response, record.status, record.assigned_to, record.resolved_by));
