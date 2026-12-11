@@ -102,18 +102,19 @@ export async function createBeanBagCase(response: BeanBagResponse): Promise<{ id
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
-    const [existing] = await connection.execute<BeanBagCase[]>(
-      'SELECT id FROM lion_bean_bag_cases WHERE response_id = ? FOR UPDATE',
-      [response.responseId],
-    );
-    if (existing[0]) {
-      await connection.commit();
-      return { id: existing[0].id, created: false };
-    }
     const [insert] = await connection.execute<ResultSetHeader>(
-      'INSERT INTO lion_bean_bag_cases (response_id, response_json) VALUES (?, ?)',
+      'INSERT IGNORE INTO lion_bean_bag_cases (response_id, response_json) VALUES (?, ?)',
       [response.responseId, JSON.stringify(response)],
     );
+    if (insert.affectedRows !== 1) {
+      const [existing] = await connection.execute<BeanBagCase[]>(
+        'SELECT id FROM lion_bean_bag_cases WHERE response_id = ? LIMIT 1',
+        [response.responseId],
+      );
+      await connection.commit();
+      if (!existing[0]) throw new Error('Duplicate Bean Bag response was not found after INSERT IGNORE');
+      return { id: existing[0].id, created: false };
+    }
     await connection.execute(
       'INSERT INTO lion_bean_bag_events (case_id, action) VALUES (?, ?)',
       [insert.insertId, 'submitted'],
