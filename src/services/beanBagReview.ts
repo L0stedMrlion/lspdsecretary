@@ -18,7 +18,6 @@ import {
   beanBagConfig,
   claimBeanBagCase,
   getBeanBagCase,
-  listBeanBagEvents,
   releaseBeanBagCase,
   resolveBeanBagCase,
   type BeanBagResponse,
@@ -28,7 +27,7 @@ const ACTION_PREFIX = 'beanbag';
 const MAX_COMPONENT_TEXT = 3900;
 
 function safeText(value: string): string {
-  return value.replace(/<@/g, '<@​').replace(/<#/g, '<#​').slice(0, 4000);
+  return value.replace(/<@/g, '<@\\u200b').replace(/<#/g, '<#\\u200b').slice(0, 4000);
 }
 
 function responseFromJson(value: string): BeanBagResponse {
@@ -110,7 +109,9 @@ async function redraw(client: Client, id: number, interaction?: ButtonInteractio
   const response = responseFromJson(record.response_json);
   const channel = await client.channels.fetch(record.log_channel_id || beanBagConfig.logChannelId).catch(() => null);
   if (!channel || !channel.isTextBased() || !('messages' in channel)) return;
-  const message = await channel.messages.fetch(record.log_message_id || interaction?.message?.id || '').catch(() => null);
+  const messageId = record.log_message_id || (interaction && 'message' in interaction ? interaction.message.id : null);
+  if (!messageId) return;
+  const message = await channel.messages.fetch(messageId).catch(() => null);
   if (message) await message.edit(panel(id, response, record.status, record.assigned_to, record.resolved_by));
 }
 
