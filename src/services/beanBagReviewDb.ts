@@ -70,6 +70,7 @@ export function ensureBeanBagTables(): Promise<void> {
           log_message_id VARCHAR(20) NULL,
           resolved_by VARCHAR(20) NULL,
           resolved_at TIMESTAMP NULL,
+          notification_sent_at TIMESTAMP NULL,
           created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           UNIQUE KEY uq_bean_bag_response (response_id),
@@ -173,6 +174,14 @@ export async function saveBeanBagLogMessage(id: number, channelId: string, messa
   await pool.execute(
     'UPDATE lion_bean_bag_cases SET log_channel_id = ?, log_message_id = ? WHERE id = ?',
     [channelId, messageId, id],
+  );
+}
+
+export async function markBeanBagCaseNotificationComplete(id: number): Promise<void> {
+  await ensureBeanBagTables();
+  await pool.execute(
+    'UPDATE lion_bean_bag_cases SET notification_sent_at = CURRENT_TIMESTAMP WHERE id = ?',
+    [id],
   );
 }
 
