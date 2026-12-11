@@ -182,6 +182,15 @@ export async function listBeanBagEvents(id: number): Promise<BeanBagEvent[]> {
   return rows;
 }
 
+export async function getBeanBagCaseByResponseId(responseId: string): Promise<BeanBagCase | null> {
+  await ensureBeanBagTables();
+  const [rows] = await pool.execute<BeanBagCase[]>(
+    'SELECT * FROM lion_bean_bag_cases WHERE response_id = ? LIMIT 1',
+    [responseId],
+  );
+  return rows[0] ?? null;
+}
+
 export async function saveBeanBagLogMessage(id: number, channelId: string, messageId: string): Promise<void> {
   await ensureBeanBagTables();
   await pool.execute(
