@@ -21,3 +21,7 @@ export const LSPD_LOGO_URL =
 
 export const SAHP_LOGO_URL =
     "https://cdn.discordapp.com/attachments/1518885492953714722/1519704316275851375/SAHP.png?ex=6a68b66f&is=6a6764ef&hm=bb65cdb4b257d56e14ac96cffd1d83bf893fb4aac592c1e325224904a02dedaa&";
+
+export const BEAN_BAG_GUILD_ID = "1348336228411375729";
+export const BEAN_BAG_OFFICER_ROLE_ID = "1580954838429344128";
+export const BEAN_BAG_LOG_CHANNEL_ID = "1350406951967785014";
