@@ -20,6 +20,8 @@ import {
   getBeanBagCase,
   releaseBeanBagCase,
   resolveBeanBagCase,
+  isBeanBagCaseNotificationComplete,
+  markBeanBagCaseNotificationComplete,
   type BeanBagResponse,
 } from './beanBagReviewDb';
 
@@ -125,7 +127,7 @@ export async function publishBeanBagCase(client: Client, response: BeanBagRespon
   const { createBeanBagCase, getBeanBagCaseByResponseId, saveBeanBagLogMessage } = await import('./beanBagReviewDb');
   const result = await createBeanBagCase(response);
   const existing = await getBeanBagCaseByResponseId(response.responseId);
-  if (!result.created && existing?.log_message_id) return result.id;
+  if (!result.created && existing?.log_message_id && await isBeanBagCaseNotificationComplete(result.id)) return result.id;
 
   const guild = await client.guilds.fetch(beanBagConfig.guildId);
   const role = await guild.roles.fetch(beanBagConfig.officerRoleId);
@@ -140,7 +142,7 @@ export async function publishBeanBagCase(client: Client, response: BeanBagRespon
 
   const members = await guild.members.fetch();
   const recipients = members.filter(member => member.roles.cache.has(beanBagConfig.officerRoleId));
-  const { addBeanBagDmDelivery } = await import('./beanBagReviewDb');
+  const addBeanBagDmDelivery = (await import('./beanBagReviewDb')).addBeanBagDmDelivery;
   const deliveries = await Promise.allSettled([...recipients.values()].map(async member => {
     try {
       const dm = await member.send({
@@ -160,6 +162,7 @@ export async function publishBeanBagCase(client: Client, response: BeanBagRespon
   }));
   const rejectedTasks = deliveries.filter(delivery => delivery.status === 'rejected').length;
   if (rejectedTasks) console.error('[BeanBag] Unexpected DM delivery task failures:', rejectedTasks);
+  await markBeanBagCaseNotificationComplete(result.id);
   return result.id;
 }
 
