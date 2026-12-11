@@ -124,7 +124,6 @@ async function reply(interaction: ButtonInteraction | ModalSubmitInteraction, co
 export async function publishBeanBagCase(client: Client, response: BeanBagResponse): Promise<number> {
   const { createBeanBagCase, saveBeanBagLogMessage } = await import('./beanBagReviewDb');
   const result = await createBeanBagCase(response);
-  if (!result.created) return result.id;
 
   const guild = await client.guilds.fetch(beanBagConfig.guildId);
   const role = await guild.roles.fetch(beanBagConfig.officerRoleId);
@@ -134,6 +133,8 @@ export async function publishBeanBagCase(client: Client, response: BeanBagRespon
     throw new Error('Bean Bag review log channel is not sendable');
   }
 
+  const existing = await getBeanBagCase(result.id);
+  if (!result.created && existing?.log_message_id) return result.id;
   const message = await channel.send(panel(result.id, response, 'pending', null, null));
   await saveBeanBagLogMessage(result.id, channel.id, message.id);
 
@@ -184,7 +185,7 @@ export async function handleBeanBagInteraction(interaction: Interaction): Promis
 
   if (interaction.isModalSubmit() && action === 'release_reason') {
     const reason = interaction.fields.getTextInputValue('reason').trim();
-    if (reason.length < 5) {
+    if (reason.length < 5 || reason.length > 1000) {
       await reply(interaction, 'Uveďte konkrétní důvod vzdání se řešení!');
       return;
     }
