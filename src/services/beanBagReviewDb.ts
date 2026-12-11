@@ -218,7 +218,7 @@ export async function isBeanBagCaseNotificationComplete(id: number): Promise<boo
 }
 
 
-export async function addBeanBagDmDelivery(id: number, userId: string, channelId: string, messageId: string | null, error: string | null): Promise<void> {
+export async function addBeanBagDmDelivery(id: number, userId: string, channelId: string | null, messageId: string | null, error: string | null): Promise<void> {
   await ensureBeanBagTables();
   await pool.execute(
     'INSERT INTO lion_bean_bag_dm_deliveries (case_id, user_id, channel_id, message_id, error_text) VALUES (?, ?, ?, ?, ?)',
