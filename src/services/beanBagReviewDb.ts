@@ -182,14 +182,6 @@ export async function listBeanBagEvents(id: number): Promise<BeanBagEvent[]> {
   return rows;
 }
 
-export async function getBeanBagCaseByResponseId(responseId: string): Promise<BeanBagCase | null> {
-  await ensureBeanBagTables();
-  const [rows] = await pool.execute<BeanBagCase[]>(
-    'SELECT * FROM lion_bean_bag_cases WHERE response_id = ? LIMIT 1',
-    [responseId],
-  );
-  return rows[0] ?? null;
-}
 
 export async function saveBeanBagLogMessage(id: number, channelId: string, messageId: string): Promise<void> {
   await ensureBeanBagTables();
@@ -216,14 +208,6 @@ export async function isBeanBagCaseNotificationComplete(id: number): Promise<boo
   return !!rows[0]?.notification_sent_at;
 }
 
-export async function getBeanBagCaseByResponseId(responseId: string): Promise<BeanBagCase | null> {
-  await ensureBeanBagTables();
-  const [rows] = await pool.execute<BeanBagCase[]>(
-    'SELECT * FROM lion_bean_bag_cases WHERE response_id = ? LIMIT 1',
-    [responseId],
-  );
-  return rows[0] ?? null;
-}
 
 export async function addBeanBagDmDelivery(id: number, userId: string, channelId: string, messageId: string | null, error: string | null): Promise<void> {
   await ensureBeanBagTables();
