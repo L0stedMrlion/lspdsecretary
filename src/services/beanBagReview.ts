@@ -122,8 +122,10 @@ async function reply(interaction: ButtonInteraction | ModalSubmitInteraction, co
 }
 
 export async function publishBeanBagCase(client: Client, response: BeanBagResponse): Promise<number> {
-  const { createBeanBagCase, saveBeanBagLogMessage } = await import('./beanBagReviewDb');
+  const { createBeanBagCase, getBeanBagCaseByResponseId, saveBeanBagLogMessage } = await import('./beanBagReviewDb');
   const result = await createBeanBagCase(response);
+  const existing = await getBeanBagCaseByResponseId(response.responseId);
+  if (!result.created && existing?.log_message_id) return result.id;
 
   const guild = await client.guilds.fetch(beanBagConfig.guildId);
   const role = await guild.roles.fetch(beanBagConfig.officerRoleId);
@@ -133,8 +135,6 @@ export async function publishBeanBagCase(client: Client, response: BeanBagRespon
     throw new Error('Bean Bag review log channel is not sendable');
   }
 
-  const existing = await getBeanBagCase(result.id);
-  if (!result.created && existing?.log_message_id) return result.id;
   const message = await channel.send(panel(result.id, response, 'pending', null, null));
   await saveBeanBagLogMessage(result.id, channel.id, message.id);
 
