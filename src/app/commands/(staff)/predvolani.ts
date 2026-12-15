@@ -464,8 +464,20 @@ export function scheduleReminderForPredvolani(
   const cleanTime = cleanTimeString(time);
 
   const body = isIssuer
-    ? `# 🔔 Předvolání Reminder\\n\\nDobrý den <@${reminderUserId}>, za **15 minut** začíná předvolání, které jste vystavil/a pro **${kancelar}** v **${cleanTime}**.\\n\\n> Tyto remindery lze vypnout pomoci /predvolanireminder <Výběr - Disable/Enable Notifications>\\n\\n👮 **Los Santos Police Department**`
-    : `# 🔔 Předvolání Reminder\\n\\nDobrý den <@${reminderUserId}>, za **15 minut** jste předvolán/a do **${kancelar}** na čas **${cleanTime}**.\\n\\n> Tyto remindery lze vypnout pomoci /predvolanireminder <Výběr - Disable/Enable Notifications>\\n\\n👮 **Los Santos Police Department**`;
+    ? `# 🔔 Předvolání Reminder
+
+Dobrý den <@${reminderUserId}>, za **15 minut** začíná předvolání, které jste vystavil/a pro **${kancelar}** v **${cleanTime}**.
+
+> Tyto remindery lze vypnout pomocí /predvolanireminder (Disable/Enable Notifications)
+
+👮 **Los Santos Police Department**`
+    : `# 🔔 Předvolání Reminder
+
+Dobrý den <@${reminderUserId}>, za **15 minut** jste předvolán/a do **${kancelar}** na čas **${cleanTime}**.
+
+> Tyto remindery lze vypnout pomocí /predvolanireminder (Disable/Enable Notifications)
+
+👮 **Los Santos Police Department**`;
 
   if (!persistedId) {
     persistReminder({
