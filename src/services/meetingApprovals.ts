@@ -9,6 +9,7 @@ import { LSPD_GUILD_ID } from '../config/constants';
 
 const PRIMARY = process.env.MEETING_PRIMARY_ID || '710549603216261141';
 const BACKUP = process.env.MEETING_BACKUP_ID || '769892516152999957';
+const TERTIARY = process.env.MEETING_TERTIARY_ID || '1383793742485389412';
 const DIRECTORY = resolve(process.env.MEETING_DATA_DIR || 'data');
 const FILE = resolve(DIRECTORY, 'meeting-approvals.json');
 const LOGO = '<:lspdlogo:1393131616494293104>';
@@ -18,7 +19,7 @@ type Status = 'pending' | 'approved' | 'cancelled';
 type Delivery = 'sending' | 'sent' | 'uncertain';
 type Meeting = { status: Status; time: string; place: string; extra: string; by?: string; at?: string; delivery?: Delivery; messageId?: string };
 type Panel = { channelId: string; messageId: string; kinds: Kind[] };
-type Cycle = { date: string; meetings: Record<Kind, Meeting>; primary?: Panel; backup?: Panel; escalation?: Kind[]; closed?: boolean; notified?: boolean };
+type Cycle = { date: string; meetings: Record<Kind, Meeting>; primary?: Panel; backup?: Panel; tertiary?: Panel; escalation?: Kind[]; tertiaryEscalation?: Kind[]; closed?: boolean; notified?: boolean };
 type Store = Record<string, Cycle>;
 const CONFIG = {
   supervisor: { label: '👮 Supervisor porada', channel: '1355872036974497975', time: '18:15', place: 'Meetingovce v 5. patře hned vedle Chief Office', banner: 'https://cdn.discordapp.com/attachments/1350406951967785014/1577057734765846618/Banner71.png?ex=6b0f2cf8&is=6b0ddb78&hm=6a2be3744d751dd415a85b0a5f4f05ae226be60b30771dfd8206141d965ddc69' },
@@ -71,11 +72,11 @@ function dateLabel(date: string) {
 function open(cycle: Cycle, now = new Date()) {
   const clock = meetingClock(now);
   return !cycle.closed && clock.friday === cycle.date && clock.week % 2 === 0 &&
-    ((clock.weekday === 4 && clock.minute >= 1080) || (clock.weekday === 5 && clock.minute < 360));
+    ((clock.weekday === 4 && clock.minute >= 1080) || (clock.weekday === 5 && clock.minute < 420));
 }
 function allowed(cycle: Cycle, actor: string, kind: Kind) {
   if (!open(cycle)) return false;
-  return actor === PRIMARY || (actor === BACKUP && !!cycle.escalation?.includes(kind) && cycle.meetings[kind].by !== PRIMARY);
+  return actor === PRIMARY || (actor === BACKUP && !!cycle.escalation?.includes(kind) && cycle.meetings[kind].by !== PRIMARY) || (actor === TERTIARY && !!cycle.tertiaryEscalation?.includes(kind) && cycle.meetings[kind].by !== PRIMARY && cycle.meetings[kind].by !== BACKUP);
 }
 function announcement(cycle: Cycle, kind: Kind) {
   const m = cycle.meetings[kind];
@@ -89,7 +90,7 @@ function announcement(cycle: Cycle, kind: Kind) {
 }
 function panel(cycle: Cycle, kinds: Kind[], actor: string) {
   const box = new ContainerBuilder().setAccentColor(0x224477);
-  box.addTextDisplayComponents(new TextDisplayBuilder().setContent('# 📅 Pravidelné porady LSPD\n**' + dateLabel(cycle.date) + '**\nOznámení budou odeslána v 07:30. Schvalování končí v 06:00.'));
+  box.addTextDisplayComponents(new TextDisplayBuilder().setContent('# 📅 Pravidelné porady LSPD\n**' + dateLabel(cycle.date) + '**\nOznámení budou odeslána v 07:30. Schvalování končí v 07:00.'));
   const button = (kind: Kind | 'both', action: string, label: string, style: ButtonStyle, disabled = false) => new ButtonBuilder().setCustomId(['meeting', cycle.date, kind, action].join(':')).setLabel(label).setStyle(style).setDisabled(disabled);
   for (const kind of kinds) {
     const m = cycle.meetings[kind];
@@ -112,7 +113,7 @@ function panel(cycle: Cycle, kinds: Kind[], actor: string) {
       button('both', 'cancel', 'Zrušit obě', ButtonStyle.Danger, disabled),
     ));
   }
-  box.addTextDisplayComponents(new TextDisplayBuilder().setContent(cycle.closed ? 'Schvalování bylo ukončeno.' : actor === PRIMARY ? 'Pokud nerozhodnete do 20:00, nerozhodnuté porady převezme náhradník.' : 'Rozhodněte do 06:00. Bez rozhodnutí se oznámení neodešle.'));
+  box.addTextDisplayComponents(new TextDisplayBuilder().setContent(cycle.closed ? 'Schvalování bylo ukončeno.' : actor === PRIMARY ? 'Pokud nerozhodnete do 21:00, nerozhodnuté porady převezme první záložník.' : actor === BACKUP ? 'Rozhodněte do 00:00. Poté nerozhodnuté porady převezme LionBot.' : 'Rozhodněte do 07:00. Bez rozhodnutí se oznámení neodešle.'));
   return { flags: MessageFlags.IsComponentsV2 as const, components: [box], allowedMentions: { parse: [] as never[] } };
 }
 async function dmPanel(client: Client, cycle: Cycle, kinds: Kind[], actor: string): Promise<Panel> {
@@ -121,7 +122,7 @@ async function dmPanel(client: Client, cycle: Cycle, kinds: Kind[], actor: strin
   return { channelId: msg.channelId, messageId: msg.id, kinds };
 }
 async function refresh(client: Client, cycle: Cycle) {
-  for (const [actor, ref] of [[PRIMARY, cycle.primary], [BACKUP, cycle.backup]] as const) {
+  for (const [actor, ref] of [[PRIMARY, cycle.primary], [BACKUP, cycle.backup], [TERTIARY, cycle.tertiary]] as const) {
     if (!ref) continue;
     try {
       const user = await client.users.fetch(actor);
@@ -164,11 +165,11 @@ export async function processMeetings(client: Client) {
       const store = load();
       const cycle = getCycle(store, clock.friday);
       const beforeClose = open(cycle);
-      if (beforeClose && !cycle.primary && clock.weekday === 4 && clock.minute < 1200) {
+      if (beforeClose && !cycle.primary && clock.weekday === 4 && clock.minute < 1260) {
         try { cycle.primary = await dmPanel(client, cycle, [...TYPES], PRIMARY); save(store); }
         catch (error) { console.error('[Meetings] Primary DM failed:', error); }
       }
-      if (beforeClose && (clock.weekday === 5 || clock.minute >= 1200)) {
+      if (beforeClose && (clock.weekday === 5 || clock.minute >= 1260)) {
         if (!cycle.escalation) {
           cycle.escalation = TYPES.filter(k => cycle.meetings[k].status === 'pending');
           save(store);
@@ -179,7 +180,14 @@ export async function processMeetings(client: Client) {
           catch (error) { console.error('[Meetings] Backup DM failed:', error); }
         }
       }
-      if (clock.weekday !== 5 || clock.minute < 360) return;
+      if (beforeClose && clock.weekday === 5 && !cycle.tertiary && cycle.escalation) {
+        cycle.tertiaryEscalation = TYPES.filter(k => cycle.meetings[k].status === 'pending');
+        if (cycle.tertiaryEscalation.length) {
+          try { cycle.tertiary = await dmPanel(client, cycle, cycle.tertiaryEscalation, TERTIARY); save(store); }
+          catch (error) { console.error('[Meetings] Tertiary DM failed:', error); }
+        } else save(store);
+      }
+      if (clock.weekday !== 5 || clock.minute < 420) return;
       if (!cycle.closed) { cycle.closed = true; save(store); await refresh(client, cycle); }
       const pending = TYPES.filter(k => cycle.meetings[k].status === 'pending');
       if (pending.length && !cycle.notified && clock.minute < 1080) {
@@ -231,13 +239,13 @@ export async function handleMeetingInteraction(interaction: Interaction) {
   const [, date, target, action] = interaction.customId.split(':');
   const actor = interaction.user.id;
   try {
-    if (actor !== PRIMARY && actor !== BACKUP) { await respond(interaction, 'Nemáte oprávnění.'); return; }
+    if (actor !== PRIMARY && actor !== BACKUP && actor !== TERTIARY) { await respond(interaction, 'Nemáte oprávnění.'); return; }
     if (!isKind(target) && target !== 'both') { await respond(interaction, 'Neplatná porada.'); return; }
     const cycle = load()[date];
     if (!cycle) { await respond(interaction, 'Tato porada již není dostupná.'); return; }
     const kinds = target === 'both' ? [...TYPES] : [target];
     if (action === 'preview' && isKind(target) && interaction.isButton()) {
-      if (actor === BACKUP && !cycle.escalation?.includes(target)) { await respond(interaction, 'Nemáte oprávnění.'); return; }
+      if ((actor === BACKUP && !cycle.escalation?.includes(target)) || (actor === TERTIARY && !cycle.tertiaryEscalation?.includes(target))) { await respond(interaction, 'Nemáte oprávnění.'); return; }
       await respond(interaction, announcement(cycle, target) + '\n\n' + CONFIG[target].banner); return;
     }
     if (!kinds.every(k => allowed(cycle, actor, k))) { await respond(interaction, 'Schvalování je uzavřeno nebo nemáte oprávnění.'); return; }
@@ -277,7 +285,7 @@ export async function handleMeetingInteraction(interaction: Interaction) {
       }
       save(store);
       if (interaction.isButton() || (interaction.isModalSubmit() && interaction.isFromMessage())) {
-        await interaction.editReply(panel(current, actor === PRIMARY ? [...TYPES] : current.backup?.kinds || current.escalation || [], actor));
+        await interaction.editReply(panel(current, actor === PRIMARY ? [...TYPES] : actor === BACKUP ? current.backup?.kinds || current.escalation || [] : current.tertiary?.kinds || current.tertiaryEscalation || [], actor));
         if (changes) await respond(interaction, 'Úpravy uloženy. Pro odeslání je nutné poradu znovu schválit.');
       }
       else await interaction.editReply('Úpravy uloženy. Pro odeslání je nutné poradu schválit.');
@@ -309,7 +317,7 @@ export async function showMeetingCommand(interaction: MeetingCommandInteraction)
     while (meetingClock(new Date(date.getTime() + 12 * 3600000)).week % 2) date.setUTCDate(date.getUTCDate() + 7);
     const store = load();
     const cycle = getCycle(store, date.toISOString().slice(0, 10));
-    const kinds = actor === PRIMARY ? [...TYPES] : cycle.escalation || [];
+    const kinds = actor === PRIMARY ? [...TYPES] : actor === BACKUP ? cycle.escalation || [] : cycle.tertiaryEscalation || [];
     if (!kinds.length) { await interaction.editReply('Aktuálně nemáte žádné porady ke schválení.'); return; }
     await interaction.editReply(panel(cycle, kinds, actor));
   });
