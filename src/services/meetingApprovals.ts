@@ -307,7 +307,7 @@ type MeetingCommandInteraction = {
 
 export async function showMeetingCommand(interaction: MeetingCommandInteraction) {
   const actor = interaction.user.id;
-  if ((actor !== PRIMARY && actor !== BACKUP) || (interaction.guildId && interaction.guildId !== LSPD_GUILD_ID)) {
+  if ((actor !== PRIMARY && actor !== BACKUP && actor !== TERTIARY) || (interaction.guildId && interaction.guildId !== LSPD_GUILD_ID)) {
     await interaction.reply({ content: 'Nemáte oprávnění.', ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral as const } : {}) }); return;
   }
   await interaction.deferReply(interaction.inGuild() ? { flags: MessageFlags.Ephemeral } : {});
