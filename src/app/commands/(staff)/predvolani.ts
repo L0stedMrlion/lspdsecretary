@@ -11,7 +11,7 @@ import {
   TextChannel,
   Role,
 } from "discord.js";
-import { scheduleReminder } from "../../../services/reminderStore";
+import { isReminderEnabled, scheduleReminder } from "../../../services/reminderStore";
 import {
   persistReminder,
   removeReminder as removePersisted,
@@ -503,6 +503,8 @@ Dobrý den <@${reminderUserId}>, za **15 minut** jste předvolán/a do **${kance
         return;
       }
     }
+
+    if (!isReminderEnabled(reminderUserId)) return;
 
     try {
       const text = new TextDisplayBuilder().setContent(body);
