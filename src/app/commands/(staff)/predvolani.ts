@@ -468,14 +468,14 @@ export function scheduleReminderForPredvolani(
 
 Dobrý den <@${reminderUserId}>, za **15 minut** začíná předvolání, které jste vystavil/a pro **${kancelar}** v **${cleanTime}**.
 
-> Tyto remindery lze vypnout pomocí /predvolanireminder (Disable/Enable Notifications)
+> Vlastní připomínky můžete zapnout nebo vypnout příkazem /predvolanireminder.
 
 👮 **Los Santos Police Department**`
     : `# 🔔 Předvolání Reminder
 
 Dobrý den <@${reminderUserId}>, za **15 minut** jste předvolán/a do **${kancelar}** na čas **${cleanTime}**.
 
-> Tyto remindery lze vypnout pomocí /predvolanireminder (Disable/Enable Notifications)
+> Vlastní připomínky můžete zapnout nebo vypnout příkazem /predvolanireminder.
 
 👮 **Los Santos Police Department**`;
 
